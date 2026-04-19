@@ -1,0 +1,17 @@
+loguru
+pydantic<=2.11
+requests
+openai
+
+# Audio (VAD / mic / playback)
+pyaudio
+webrtcvad
+pygame
+
+# Vision (screenshot)
+pillow
+mss
+pygetwindow; platform_system=="Windows"
+
+# Vector DB
+pymilvus
