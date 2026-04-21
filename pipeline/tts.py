@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import inspect
+
 import requests
 from openai import OpenAI
 
@@ -23,12 +25,21 @@ class TTSPipeline:
             voice = self._cfg.tts.voice_default
 
         if self._cfg.tts.mode == "openai":
-            audio = self._client.audio.speech.create(
-                model=self._cfg.tts.openai_model,
-                voice=voice,
-                input=text,
-                format=self._cfg.tts.audio_format,
-            )
+            create = self._client.audio.speech.create
+            kwargs = {
+                "model": self._cfg.tts.openai_model,
+                "voice": voice,
+                "input": text,
+            }
+            params = inspect.signature(create).parameters
+            if "format" in params:
+                kwargs["format"] = self._cfg.tts.audio_format
+            elif "response_format" in params:
+                kwargs["response_format"] = self._cfg.tts.audio_format
+            elif "audio_format" in params:
+                kwargs["audio_format"] = self._cfg.tts.audio_format
+
+            audio = create(**kwargs)
             return audio.read(), self._cfg.tts.audio_format
 
         if not self._cfg.tts.http_url:
@@ -37,4 +48,3 @@ class TTSPipeline:
         resp = requests.post(self._cfg.tts.http_url, json={"text": text, "emotion": emotion, "format": "wav"})
         resp.raise_for_status()
         return resp.content, "wav"
-

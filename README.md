@@ -57,6 +57,7 @@
 全部通过环境变量配置（见 `config.py`），最小可用配置：
 
 - `OPENAI_API_KEY`：OpenAI Key（LLM/可选 ASR/可选 TTS/可选 ImgCap/Embeddings）
+- `OPENAI_BASE_URL`：OpenAI Base URL（可选，用于第三方兼容接口，例如 `https://api.zhizengzeng.com/v1`）
 - `ASR_MODE`：`openai` 或 `http`
 - `TTS_MODE`：`openai` 或 `http`
 - `OCR_HTTP_URL`：OCR 服务地址（必填）
@@ -82,6 +83,7 @@ pip install -r ZerolanDesktopAssistantCore/requirements.txt
 
 ```bash
 set OPENAI_API_KEY=YOUR_KEY
+set OPENAI_BASE_URL=https://api.zhizengzeng.com/v1
 set ASR_MODE=openai
 set TTS_MODE=openai
 set OCR_HTTP_URL=http://127.0.0.1:18080/ocr
@@ -92,6 +94,42 @@ set MILVUS_PORT=19530
 python -m ZerolanDesktopAssistantCore.main
 ```
 
+也可以使用 `.env` 文件（推荐本地开发用）：
+
+1. 复制 `ZerolanDesktopAssistantCore/.env.template` 为 `ZerolanDesktopAssistantCore/.env`
+2. 在 `.env` 里填写 `OPENAI_BASE_URL` 与 `OPENAI_API_KEY`
+3. 运行 `python -m ZerolanDesktopAssistantCore.main`
+
+## 语音转文本测试
+
+如果你想只测试“麦克风 VAD + ASR 语音转文本”，并把识别结果直接打印出来：
+
+```bash
+python -m ZerolanDesktopAssistantCore.voice_test
+```
+
+## 语音问答测试
+
+如果你想测试“麦克风 → ASR → LLM → TTS → 扬声器播放”，并在终端里同时看到转写文本与回答文本：
+
+```bash
+python -m ZerolanDesktopAssistantCore.voice_qa_test
+```
+
+## 视觉链路测试（截图 / OCR / 图像理解）
+
+列出当前可用的窗口标题（Windows）：
+
+```bash
+python -m ZerolanDesktopAssistantCore.vision_test --list-titles
+```
+
+对指定窗口截图并测试 OCR 与图像理解：
+
+```bash
+python -m ZerolanDesktopAssistantCore.vision_test --title "记事本"
+```
+
 ## 使用方式
 
 - 语音输入：默认开启麦克风 VAD，检测到一句话结束会自动识别并回复
@@ -99,4 +137,3 @@ python -m ZerolanDesktopAssistantCore.main
   - `/screen <窗口标题>`：截图并进行 OCR/图像理解后让 LLM 分析
   - `/remember <文本>`：手动写入长期记忆
   - `/clear`：清空短期对话记忆
-

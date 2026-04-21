@@ -3,12 +3,32 @@ from __future__ import annotations
 import threading
 
 import pyaudio
-import webrtcvad
 from loguru import logger
 
 from ZerolanDesktopAssistantCore.event.event_emitter import emitter
 from ZerolanDesktopAssistantCore.event.events import DeviceMicrophoneVADEvent
 from ZerolanDesktopAssistantCore.utils.audio import wav_bytes_from_pcm16
+
+try:
+    import pkg_resources
+except ModuleNotFoundError:
+    import importlib.metadata
+    import sys
+    import types
+
+    _m = types.ModuleType("pkg_resources")
+
+    class _Dist:
+        def __init__(self, version: str):
+            self.version = version
+
+    def get_distribution(name: str) -> _Dist:
+        return _Dist(importlib.metadata.version(name))
+
+    _m.get_distribution = get_distribution
+    sys.modules["pkg_resources"] = _m
+
+import webrtcvad
 
 
 class SmartMicrophone:
@@ -96,4 +116,3 @@ class SmartMicrophone:
     def stop(self) -> None:
         self._stop = True
         self._pause.set()
-

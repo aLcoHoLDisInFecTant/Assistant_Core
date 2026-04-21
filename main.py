@@ -7,6 +7,12 @@ from ZerolanDesktopAssistantCore.config import load_config_from_env
 
 
 def main() -> None:
+    try:
+        from dotenv import find_dotenv, load_dotenv
+
+        load_dotenv(find_dotenv(), override=False)
+    except Exception:
+        pass
     cfg = load_config_from_env()
     bot = DesktopAssistantBot(cfg)
     bot.start()
@@ -22,4 +28,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
